@@ -1,59 +1,195 @@
-# StandaloneLazyApp
+Here’s a **step-by-step CLI-based guide** to generate your desired **lazy-loaded modular structure** using **standalone components** in Angular 17+.
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.9.
+---
 
-## Development server
+## ✅ Final Output Structure:
 
-To start a local development server, run:
+You'll end up with lazy-loaded routes like:
+
+```
+/master/user
+/master/role
+/transaction/create
+/transaction/update
+/report/create
+/report/update
+```
+
+---
+
+## 🛠️ Step-by-Step Angular CLI Commands
+
+---
+
+### ✅ 1. Create Angular Project
+
+```bash
+ng new standalone-lazy-app --routing --standalone
+cd standalone-lazy-app
+```
+
+> ✅ `--standalone` ensures you don't generate `AppModule`, only `AppComponent`.
+
+---
+
+### ✅ 2. Generate Feature Modules
+
+```bash
+ng g module master --routing
+ng g module transaction --routing
+ng g module report --routing
+```
+
+---
+
+### ✅ 3. Generate Standalone Components in Each Module
+
+#### Master
+
+```bash
+ng g component master/user --standalone
+ng g component master/role --standalone
+```
+
+#### Transaction
+
+```bash
+ng g component transaction/create --standalone
+ng g component transaction/update --standalone
+```
+
+#### Report
+
+```bash
+ng g component report/create --standalone
+ng g component report/update --standalone
+```
+
+---
+
+### ✅ 4. Edit Feature Routing Files
+
+#### `master/master-routing.module.ts`
+
+```ts
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: 'user',
+    loadComponent: () => import('./user/user.component').then(m => m.UserComponent)
+  },
+  {
+    path: 'role',
+    loadComponent: () => import('./role/role.component').then(m => m.RoleComponent)
+  }
+];
+```
+
+#### `transaction/transaction-routing.module.ts`
+
+```ts
+export const routes: Routes = [
+  {
+    path: 'create',
+    loadComponent: () => import('./create/create.component').then(m => m.CreateComponent)
+  },
+  {
+    path: 'update',
+    loadComponent: () => import('./update/update.component').then(m => m.UpdateComponent)
+  }
+];
+```
+
+#### `report/report-routing.module.ts`
+
+```ts
+export const routes: Routes = [
+  {
+    path: 'create',
+    loadComponent: () => import('./create/create.component').then(m => m.CreateComponent)
+  },
+  {
+    path: 'update',
+    loadComponent: () => import('./update/update.component').then(m => m.UpdateComponent)
+  }
+];
+```
+
+> 💡 Don't forget to **export** these `routes` from each routing file.
+
+---
+
+### ✅ 5. Add Lazy Loading in `app.routes.ts`
+
+```ts
+import { Routes } from '@angular/router';
+
+export const appRoutes: Routes = [
+  {
+    path: 'master',
+    loadChildren: () => import('./master/master-routing.module').then(m => m.routes)
+  },
+  {
+    path: 'transaction',
+    loadChildren: () => import('./transaction/transaction-routing.module').then(m => m.routes)
+  },
+  {
+    path: 'report',
+    loadChildren: () => import('./report/report-routing.module').then(m => m.routes)
+  },
+  {
+    path: '',
+    redirectTo: 'master/user',
+    pathMatch: 'full'
+  }
+];
+```
+
+---
+
+### ✅ 6. Add Navigation in `app.component.ts`
+
+```ts
+@Component({
+  standalone: true,
+  selector: 'app-root',
+  imports: [RouterModule],
+  template: `
+    <h1>Standalone Lazy Routing</h1>
+    <nav>
+      <a routerLink="/master/user">Master → User</a> |
+      <a routerLink="/master/role">Master → Role</a> |
+      <a routerLink="/transaction/create">Transaction → Create</a> |
+      <a routerLink="/transaction/update">Transaction → Update</a> |
+      <a routerLink="/report/create">Report → Create</a> |
+      <a routerLink="/report/update">Report → Update</a>
+    </nav>
+    <router-outlet></router-outlet>
+  `
+})
+export class AppComponent {}
+```
+
+---
+
+### ✅ 7. Run it 🚀
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## ✅ Confirmed URL Routes
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+* `/master/user`
+* `/master/role`
+* `/transaction/create`
+* `/transaction/update`
+* `/report/create`
+* `/report/update`
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Would you like me to generate this as a ready-to-clone GitHub repo or downloadable zip?
