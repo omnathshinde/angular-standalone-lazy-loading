@@ -192,4 +192,3 @@ ng serve
 
 ---
 
-Would you like me to generate this as a ready-to-clone GitHub repo or downloadable zip?
